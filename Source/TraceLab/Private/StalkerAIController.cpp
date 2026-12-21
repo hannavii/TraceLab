@@ -166,9 +166,9 @@ void AStalkerAIController::Tick(float DeltaSeconds)
     EnsurePlayerSightSourceRegistered();
 
     /*
-     * Perception ÀÌº¥Æ®°¡ ÃÊ±â µî·Ï ½ÃÁ¡À» ³õÄ¡´õ¶óµµ,
-     * AI Perception Component°¡ ÇöÀç °¨Áö ÁßÀÌ¶ó°í ÆÇ´ÜÇÑ
-     * Actor ¸ñ·ÏÀ» Á÷Á¢ È®ÀÎÇÕ´Ï´Ù.
+     * Perception ì´ë²¤íŠ¸ê°€ ì´ˆê¸° ë“±ë¡ ì‹œì ì„ ë†“ì¹˜ë”ë¼ë„,
+     * AI Perception Componentê°€ í˜„ìž¬ ê°ì§€ ì¤‘ì´ë¼ê³  íŒë‹¨í•œ
+     * Actor ëª©ë¡ì„ ì§ì ‘ í™•ì¸í•©ë‹ˆë‹¤.
      */
     RefreshPerceptionFromCurrentActors();
 
@@ -1003,9 +1003,19 @@ void AStalkerAIController::PerformAttack()
         TargetPlayer->GetActorLocation()
     );
 
-    if (DistanceSquared > FMath::Square(AttackRange))
+    // Keep damage range separate from Attack state exit range.
+    // The state may remain Attack slightly outside damage reach,
+    // preventing rapid Attack <-> Chase transitions near the boundary.
+    const float LeaveAttackRange = AttackRange * 1.15f;
+
+    if (DistanceSquared > FMath::Square(LeaveAttackRange))
     {
         StartChasing(TargetPlayer);
+        return;
+    }
+
+    if (DistanceSquared > FMath::Square(AttackRange))
+    {
         return;
     }
 
