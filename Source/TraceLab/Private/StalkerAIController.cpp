@@ -1003,9 +1003,7 @@ void AStalkerAIController::PerformAttack()
         TargetPlayer->GetActorLocation()
     );
 
-    // Keep damage range separate from Attack state exit range.
-    // The state may remain Attack slightly outside damage reach,
-    // preventing rapid Attack <-> Chase transitions near the boundary.
+    // Attack can persist briefly beyond damage reach.
     const float LeaveAttackRange = AttackRange * 1.15f;
 
     if (DistanceSquared > FMath::Square(LeaveAttackRange))
